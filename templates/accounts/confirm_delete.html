@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Supprimer Utilisateur | MES{% endblock %}
+{% block nav_accounts %}active{% endblock %}
+{% block breadcrumb %}Comptes / Supprimer{% endblock %}
+{% block page_title %}Confirmer la suppression{% endblock %}
+{% block page_subtitle %}Cette action est irréversible{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px;">
+    <div class="card-header">⚠ Confirmation requise</div>
+    <div class="card-body">
+        <p style="margin-bottom:24px; font-size:0.95rem;">
+            Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>{{ objet }}</strong> ?
+            Cette action est <strong>irréversible</strong>.
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">🗑 Oui, supprimer</button>
+                <a href="{% url 'accounts:liste_utilisateurs' %}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

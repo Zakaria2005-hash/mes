@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MES{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block breadcrumb %}Production / Dashboard{% endblock %}
+{% block page_title %}Tableau de Bord Production{% endblock %}
+{% block page_subtitle %}Vue d'ensemble des indicateurs de performance en temps réel{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ==============================================================
+       DESIGN SYSTEM "WOW" - DASHBOARD
+       ============================================================== */
+    
+    @keyframes fadeUpDash {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .mes-dashboard {
+        --primary:       #3b82f6;
+        --primary-light: #eff6ff;
+        --success:       #10b981;
+        --success-light: #ecfdf5;
+        --warning:       #f59e0b;
+        --warning-light: #fffbeb;
+        --danger:        #ef4444;
+        --danger-light:  #fef2f2;
+        --gray:          #64748b;
+        --gray-light:    #f8fafc;
+        --border:        #e2e8f0;
+        --text:          #0f172a;
+        --text-muted:    #94a3b8;
+    }
+
+    /* ---- KPI CARDS ---- */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 24px;
+        margin-bottom: 36px;
+    }
+    .kpi-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 24px;
+        border: 1px solid rgba(0,0,0,0.03);
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04), 0 4px 6px -2px rgba(0,0,0,0.02);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUpDash 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    
+    /* Apparition en Cascade des KPIs */
+    .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.15s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.2s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.25s; }
+    .kpi-card:nth-child(5) { animation-delay: 0.3s; }
+
+    /* Grande icône en fond transparent (Watermark) */
+    .kpi-card::after {
+        content: '';
+        position: absolute;
+        top: -10%; right: -10%;
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        opacity: 0.03;
+        background: currentColor;
+    }
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px -10px rgba(0,0,0,0.08);
+    }
+    .kpi-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
+    }
+    .kpi-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+    .kpi-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -1px;
+        color: var(--text);
+    }
+
+    /* ---- LAYOUT PRINCIPAL ---- */
+    .dash-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 32px;
+        align-items: start;
+        animation: fadeUpDash 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+    @media (max-width: 1100px) {
+        .dash-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ---- GRANDES CARTES ---- */
+    .dash-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(0,0,0,0.03);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+    .dash-card-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+    }
+    .dash-card-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -0.3px;
+    }
+    .dash-card-footer {
+        padding: 20px 32px;
+        border-top: 1px solid rgba(0,0,0,0.04);
+        background: #fafaf9;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* ---- BOUTONS ---- */
+    .dash-btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--gray);
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .dash-btn:hover { 
+        background: var(--gray-light); 
+        color: var(--text); 
+        transform: translateY(-1px);
+    }
+    .dash-btn-primary { 
+        background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+        color: #ffffff; 
+        border: none; 
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+    .dash-btn-primary:hover { 
+        box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        color: #ffffff;
+    }
+
+    /* ---- TABLEAU ---- */
+    .dash-table { width: 100%; border-collapse: collapse; }
+    .dash-table th {
+        padding: 16px 32px;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--gray);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 2px solid var(--border);
+        background: #fafaf9;
+        white-space: nowrap;
+    }
+    .dash-table td {
+        padding: 18px 32px;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--gray-light);
+        vertical-align: middle;
+        transition: background 0.2s ease;
+    }
+    .dash-table tr:last-child td { border-bottom: none; }
+    .dash-table tbody tr:hover td { background: #f8fafc; }
+
+    /* ---- BADGES & PILLS ---- */
+    .dash-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+    .badge-success { background: var(--success-light); color: #059669; }
+    .badge-primary { background: var(--primary-light); color: #2563eb; }
+    .badge-warning { background: var(--warning-light); color: #d97706; }
+    .badge-danger  { background: var(--danger-light); color: #dc2626; }
+    .badge-gray    { background: var(--gray-light); color: #475569; }
+    .badge-dark    { background: #0f172a; color: #ffffff; }
+
+    /* ---- BARRES DE PROGRESSION PREMIUM ---- */
+    .dash-progress { display: flex; align-items: center; gap: 12px; }
+    .progress-track {
+        flex: 1;
+        height: 8px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+        min-width: 90px;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .progress-fill-success { background: linear-gradient(90deg, #10b981, #34d399); }
+    .progress-fill-primary { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .progress-fill-warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    /* ---- LISTE DES MACHINES ---- */
+    .machine-list {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .machine-item {
+        padding: 16px 20px;
+        border: 1px solid rgba(0,0,0,0.04);
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        background: #ffffff;
+    }
+    .machine-item:hover {
+        border-color: var(--border);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+        transform: translateY(-2px);
+    }
+    
+    /* Effet "LED Lumineuse" (Glow) sur les statuts Machines */
+    .machine-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .dot-success { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.6); }
+    .dot-primary { background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.6); }
+    .dot-danger  { background: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+    .dot-warning { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.6); }
+
+    .empty-state { text-align: center; padding: 40px 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mes-dashboard">
+
+    <!-- ==========================================
+         KPIs EN CASCADE
+         ========================================== -->
+    <div class="kpi-grid">
+
+        <div class="kpi-card" style="color: var(--gray);">
+            <div class="kpi-icon" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                <svg width="24" height="24" fill="none" stroke="#475569" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+            </div>
+            <div>
+                <div class="kpi-label">Total OFs</div>
+                <div class="kpi-value">{{ total_orders|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="color: var(--primary);">
+            <div class="kpi-icon" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);">
+                <svg width="24" height="24" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="kpi-label">En Cours</div>
+                <div class="kpi-value">{{ orders_in_progress|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="color: var(--success);">
+            <div class="kpi-icon" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);">
+                <svg width="24" height="24" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="kpi-label">Terminés</div>
+                <div class="kpi-value">{{ orders_completed|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="color: var(--danger);">
+            <div class="kpi-icon" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);">
+                <svg width="24" height="24" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+            <div>
+                <div class="kpi-label">En Retard</div>
+                <div class="kpi-value">{{ orders_delayed|default:0 }}</div>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="color: var(--warning);">
+            <div class="kpi-icon" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
+                <svg width="24" height="24" fill="none" stroke="#d97706" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="kpi-label">Volume Produit</div>
+                <div class="kpi-value">{{ total_production|default:0 }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         LAYOUT PRINCIPAL (Tableaux et Listes)
+         ========================================== -->
+    <div class="dash-layout">
+
+        <!-- Ordres récents -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h3 class="dash-card-title">
+                    <svg width="20" height="20" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    Ordres de Fabrication Récents
+                </h3>
+                <a href="{% url 'production:liste_of' %}" class="dash-btn">Voir tout 
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>N° OF</th>
+                            <th>Produit</th>
+                            <th>Machine</th>
+                            <th>Rendement</th>
+                            <th>Statut</th>
+                            <th>Alerte</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for of in recent_orders %}
+                        <tr>
+                            <td style="font-weight:800; color:var(--text);">{{ of.numero }}</td>
+                            <td style="color:var(--gray); font-weight:500;">{{ of.produit.nom|default:"—" }}</td>
+                            <td style="color:var(--gray); font-weight:500;">{{ of.machine.nom|default:"—" }}</td>
+                            <td style="min-width:180px;">
+                                {% with pct=of.rendement_pct|floatformat:0 %}
+                                <div class="dash-progress">
+                                    <span style="font-size:0.8rem; font-weight:800; width:38px; color:var(--text);">{{ pct }}%</span>
+                                    <div class="progress-track">
+                                        <div class="progress-fill
+                                            {% if of.rendement_pct >= 80 %}progress-fill-success
+                                            {% elif of.rendement_pct >= 50 %}progress-fill-primary
+                                            {% else %}progress-fill-warning{% endif %}"
+                                             style="width:{{pct}}%;">
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <span class="dash-badge
+                                    {% if of.statut == 'COMPLETED' %}badge-success
+                                    {% elif of.statut == 'IN_PROGRESS' %}badge-primary
+                                    {% elif of.statut == 'ON_HOLD' %}badge-warning
+                                    {% elif of.statut == 'CANCELLED' %}badge-danger
+                                    {% elif of.statut == 'PLANNED' %}badge-dark
+                                    {% else %}badge-gray{% endif %}">
+                                    {{ of.get_statut_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if of.est_en_retard %}
+                                    <span class="dash-badge badge-danger">
+                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                        Retard
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--gray);">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <svg width="48" height="48" fill="none" stroke="var(--border)" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 16px auto;">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    </svg>
+                                    <div style="font-weight:700; color:var(--text); margin-bottom:8px; font-size:1.1rem;">Aucun ordre enregistré</div>
+                                    <div style="color:var(--gray); font-size:0.95rem;">Les ordres de fabrication apparaîtront ici.</div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Machines -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h3 class="dash-card-title">
+                    <svg width="20" height="20" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"></path>
+                    </svg>
+                    État des Machines
+                </h3>
+                <a href="{% url 'production:liste_machines' %}" class="dash-btn">Voir tout 
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+            
+            <div class="machine-list">
+                {% for machine in machines %}
+                <div class="machine-item">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <!-- Point Lumineux (Glow) -->
+                        <span class="machine-dot
+                            {% if machine.etat == 'DISPO' %}dot-success
+                            {% elif machine.etat == 'EN_MARCHE' %}dot-primary
+                            {% elif machine.etat == 'PANNE' %}dot-danger
+                            {% else %}dot-warning{% endif %}">
+                        </span>
+                        <div>
+                            <div style="font-weight:800; font-size:0.95rem; color:var(--text);">{{ machine.nom }}</div>
+                            <div style="font-size:0.8rem; color:var(--gray); margin-top:4px; font-weight:500;">
+                                <span style="font-family:'JetBrains Mono', monospace;">{{ machine.code }}</span> · {{ machine.capacite_horaire|default:0 }} u/h
+                            </div>
+                        </div>
+                    </div>
+                    <span class="dash-badge
+                        {% if machine.etat == 'DISPO' %}badge-success
+                        {% elif machine.etat == 'EN_MARCHE' %}badge-primary
+                        {% elif machine.etat == 'PANNE' %}badge-danger
+                        {% else %}badge-warning{% endif %}">
+                        {{ machine.get_etat_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <svg width="48" height="48" fill="none" stroke="var(--border)" stroke-width="1.5" viewBox="0 0 24 24" style="margin: 0 auto 16px auto;">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    </svg>
+                    <div style="font-weight:700; color:var(--text); margin-bottom:16px; font-size:1.1rem;">Aucune machine</div>
+                    <a href="{% url 'production:ajouter_machine' %}" class="dash-btn dash-btn-primary">
+                        + Configurer une machine
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="dash-card-footer">
+                <a href="{% url 'production:ajouter_machine' %}" class="dash-btn dash-btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Ajouter
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

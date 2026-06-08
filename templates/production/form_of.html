@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }} | MES{% endblock %}
+{% block nav_of %}active{% endblock %}
+{% block breadcrumb %}Production / OFs / {{ titre }}{% endblock %}
+
+{% block content %}
+<style>
+    /* =========================================
+       DESIGN ULTRA MODERNE "WOW" - OF
+       ========================================= */
+    .wow-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 40px 20px;
+        /* Fond global très doux - Teinte bleutée/indigo */
+        background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 100%);
+        min-height: 80vh;
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .wow-card {
+        display: flex;
+        width: 100%;
+        max-width: 950px;
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        /* Animation d'entrée fluide */
+        animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeUp {
+        0% { opacity: 0; transform: translateY(30px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Panneau Latéral (Dégradé Vibrant Indigo) */
+    .wow-sidebar {
+        width: 35%;
+        background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+        padding: 48px 32px;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Cercles abstraits de décoration dans la sidebar */
+    .wow-sidebar::before {
+        content: '';
+        position: absolute;
+        top: -20%; right: -20%;
+        width: 250px; height: 250px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+    }
+
+    .wow-content {
+        width: 65%;
+        padding: 48px 56px;
+    }
+
+    /* Champs de formulaire "Soft UI" */
+    .wow-form-group {
+        margin-bottom: 24px;
+        animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    
+    /* Effet d'apparition en cascade (plus long car l'OF a souvent beaucoup de champs) */
+    .wow-form-group:nth-child(1) { animation-delay: 0.1s; }
+    .wow-form-group:nth-child(2) { animation-delay: 0.15s; }
+    .wow-form-group:nth-child(3) { animation-delay: 0.2s; }
+    .wow-form-group:nth-child(4) { animation-delay: 0.25s; }
+    .wow-form-group:nth-child(5) { animation-delay: 0.3s; }
+    .wow-form-group:nth-child(n+6) { animation-delay: 0.35s; }
+
+    .wow-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .wow-wrapper input[type="text"],
+    .wow-wrapper input[type="number"],
+    .wow-wrapper input[type="email"],
+    .wow-wrapper input[type="date"],
+    .wow-wrapper input[type="datetime-local"],
+    .wow-wrapper select,
+    .wow-wrapper textarea {
+        width: 100%;
+        padding: 14px 18px;
+        font-size: 1rem;
+        background-color: #f1f5f9;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        color: #0f172a;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    /* L'effet WOW au clic sur un champ (Glow Indigo) */
+    .wow-wrapper input:focus,
+    .wow-wrapper select:focus,
+    .wow-wrapper textarea:focus {
+        outline: none;
+        background-color: #ffffff;
+        border-color: #4f46e5;
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .wow-error {
+        color: #ef4444;
+        font-size: 0.8rem;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Boutons premium */
+    .wow-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .wow-btn-submit {
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        color: white;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .wow-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(79, 70, 229, 0.35);
+    }
+
+    .wow-btn-cancel {
+        color: #64748b;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        background: transparent;
+    }
+    .wow-btn-cancel:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    @media (max-width: 768px) {
+        .wow-card { flex-direction: column; }
+        .wow-sidebar { width: 100%; padding: 32px; }
+        .wow-content { width: 100%; padding: 32px; }
+    }
+</style>
+
+<div class="wow-wrapper">
+    <div class="wow-card">
+        
+        <!-- SIDEBAR DE GAUCHE -->
+        <div class="wow-sidebar">
+            <div>
+                <!-- Icône Fichier/Document (Ordre de Fabrication) -->
+                <svg width="48" height="48" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom: 24px;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                
+                <h2 style="font-size: 2rem; margin: 0 0 12px 0; font-weight: 700; line-height: 1.1;">
+                    {{ titre }}
+                </h2>
+                <p style="color: rgba(255,255,255,0.8); font-size: 0.95rem; line-height: 1.5; margin: 0;">
+                    Planifiez et lancez la production. Assignez les ressources de manière optimale pour garantir le respect des délais.
+                </p>
+            </div>
+            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6);">
+                Production / Planification
+            </div>
+        </div>
+
+        <!-- CONTENU DU FORMULAIRE -->
+        <div class="wow-content">
+            <h3 style="margin: 0 0 32px 0; font-size: 1.5rem; color: #0f172a;">Paramètres de l'Ordre</h3>
+            
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="wow-form-group">
+                    <label for="{{ field.id_for_label }}" class="wow-label">
+                        {{ field.label }} 
+                        {% if field.field.required %}<span style="color:#ef4444;">*</span>{% endif %}
+                    </label>
+                    
+                    {{ field }}
+                    
+                    {% if field.errors %}
+                        <div class="wow-error">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            {{ field.errors.as_text|cut:"* " }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="wow-actions">
+                    <a href="{% url 'production:liste_of' %}" class="wow-btn-cancel">
+                        Annuler
+                    </a>
+                    <button type="submit" class="wow-btn-submit">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Lancer la Planification
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+

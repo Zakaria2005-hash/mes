@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Plans Maintenance | MES{% endblock %}
+{% block nav_maintenance %}active{% endblock %}
+{% block breadcrumb %}Maintenance / Plans Préventifs{% endblock %}
+{% block page_title %}Plans de Maintenance Préventive{% endblock %}
+{% block page_subtitle %}Planification et suivi des interventions préventives{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <span>Liste des Plans</span>
+        <a href="{% url 'maintenance:ajouter_plan' %}" class="btn btn-primary btn-sm">+ Nouveau Plan</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Intervention</th><th>Machine</th><th>Périodicité</th>
+                    <th>Date Prévue</th><th>Technicien</th><th>Durée</th><th>Statut</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td style="font-weight:600;">{{ plan.titre }}</td>
+                    <td>{{ plan.machine.nom }}</td>
+                    <td><span class="badge badge-gray">{{ plan.get_periodicite_display }}</span></td>
+                    <td style="font-size:0.85rem; {% if plan.est_en_retard %}color:var(--red); font-weight:600;{% else %}color:var(--text-muted);{% endif %}">
+                        {{ plan.date_prevue|date:"d/m/Y" }}{% if plan.est_en_retard %} ⚠{% endif %}
+                    </td>
+                    <td style="font-size:0.85rem;">{{ plan.technicien|default:"—" }}</td>
+                    <td>{{ plan.duree_prevue_h }} h</td>
+                    <td><span class="badge {{ plan.badge_statut }}">{{ plan.get_statut_display }}</span></td>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'maintenance:modifier_plan' plan.pk %}" class="btn btn-primary btn-sm">Éditer</a>
+                            <a href="{% url 'maintenance:supprimer_plan' plan.pk %}" class="btn btn-danger btn-sm">Suppr.</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center; padding:48px; color:var(--text-muted);">Aucun plan de maintenance.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

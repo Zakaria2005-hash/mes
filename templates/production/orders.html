@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Ordres de Fabrication | MES{% endblock %}
+{% block nav_of %}active{% endblock %}
+{% block breadcrumb %}Production / Ordres de Fabrication{% endblock %}
+{% block page_title %}Gestion des Ordres de Fabrication{% endblock %}
+{% block page_subtitle %}Suivi détaillé de la production en atelier{% endblock %}
+
+{% block content %}
+<style>
+    /* ==============================================================
+       DESIGN SYSTEM "WOW" - LISTE OF (Thème Indigo)
+       ============================================================== */
+    
+    @keyframes fadeUpList {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .mes-catalogue {
+        /* Thème spécifique "OF" en Indigo pour la planification */
+        --cat-primary: #4f46e5;
+        --cat-primary-dark: #3730a3;
+        --cat-primary-light: #eef2ff;
+        --cat-gray: #64748b;
+        --cat-gray-light: #f8fafc;
+        --cat-border: #e2e8f0;
+        --cat-text-main: #0f172a;
+        
+        font-family: 'Inter', system-ui, sans-serif;
+        color: var(--cat-text-main);
+    }
+
+    /* ---- CARTE PRINCIPALE ---- */
+    .mes-catalogue .cat-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(0,0,0,0.03);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        animation: fadeUpList 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mes-catalogue .cat-card-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .mes-catalogue .cat-card-title {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -0.3px;
+    }
+
+    /* ---- BOUTONS PREMIUM ---- */
+    .mes-catalogue .cat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    .mes-catalogue .cat-btn-primary {
+        background: linear-gradient(135deg, var(--cat-primary) 0%, var(--cat-primary-dark) 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.3);
+    }
+    .mes-catalogue .cat-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.4);
+    }
+    .mes-catalogue .cat-btn-outline {
+        background: #ffffff;
+        color: var(--cat-text-main);
+        border: 1px solid var(--cat-border);
+    }
+    .mes-catalogue .cat-btn-outline:hover {
+        background: var(--cat-gray-light);
+        border-color: #cbd5e1;
+        transform: translateY(-1px);
+    }
+    
+    /* Bouton Suppression Rouge */
+    .mes-catalogue .cat-btn-danger-outline {
+        background: #ffffff;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+    .mes-catalogue .cat-btn-danger-outline:hover {
+        background: #fef2f2;
+        border-color: #ef4444;
+        transform: translateY(-1px);
+    }
+
+    /* ---- TABLEAU AÉRIEN (Densité Optimisée) ---- */
+    .mes-catalogue .cat-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .mes-catalogue .cat-table th {
+        background: #fafaf9;
+        padding: 14px 20px; /* Moins de padding pour faire rentrer 9 colonnes */
+        text-align: left;
+        font-size: 0.7rem;
+        color: var(--cat-gray);
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        border-bottom: 2px solid var(--cat-border);
+        white-space: nowrap;
+    }
+    .mes-catalogue .cat-table td {
+        padding: 16px 20px;
+        font-size: 0.85rem; /* Légèrement plus petit pour la densité */
+        border-bottom: 1px solid var(--cat-gray-light);
+        vertical-align: middle;
+        transition: background 0.2s ease;
+    }
+    .mes-catalogue .cat-table tbody tr { transition: transform 0.2s ease; }
+    .mes-catalogue .cat-table tbody tr:hover td { background: #f8fafc; }
+    .mes-catalogue .cat-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ---- PROGRESS BARS (Intégrées au tableau) ---- */
+    .cat-progress-wrapper {
+        min-width: 100px;
+    }
+    .cat-progress-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--cat-text-main);
+    }
+    .cat-progress-track {
+        width: 100%;
+        height: 6px;
+        background: var(--cat-border);
+        border-radius: 99px;
+        overflow: hidden;
+    }
+    .cat-progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ---- BADGES & UI ELEMENTS ---- */
+    .mes-catalogue .of-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--cat-text-main);
+    }
+    
+    .mes-catalogue .cat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    .mes-catalogue .badge-success { background: #ecfdf5; color: #059669; }
+    .mes-catalogue .badge-primary { background: var(--cat-primary-light); color: var(--cat-primary-dark); }
+    .mes-catalogue .badge-danger  { background: #fef2f2; color: #dc2626; }
+    .mes-catalogue .badge-warning { background: #fffbeb; color: #d97706; }
+    .mes-catalogue .badge-gray    { background: #f1f5f9; color: #475569; }
+    
+    /* Support des anciennes couleurs de votre modèle Python si elles sont renvoyées telles quelles */
+    .mes-catalogue .badge-green  { background: #ecfdf5; color: #059669; }
+    .mes-catalogue .badge-blue   { background: var(--cat-primary-light); color: var(--cat-primary-dark); }
+    .mes-catalogue .badge-orange { background: #fffbeb; color: #d97706; }
+    .mes-catalogue .badge-red    { background: #fef2f2; color: #dc2626; }
+
+    .mes-catalogue .empty-state { text-align: center; padding: 80px 20px; }
+</style>
+
+<div class="mes-catalogue">
+    <div class="cat-card">
+        
+        <!-- HEADER DE LA CARTE -->
+        <div class="cat-card-header">
+            <h3 class="cat-card-title">
+                <!-- Icône Fichier/OF (Indigo) -->
+                <svg width="22" height="22" fill="none" stroke="var(--cat-primary)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Liste des OFs
+                <span style="color:var(--cat-gray); font-weight:600; font-size:0.95rem; background: var(--cat-gray-light); padding: 2px 8px; border-radius: 99px;">
+                    {{ ofs.count|default:0 }}
+                </span>
+            </h3>
+            <a href="{% url 'production:ajouter_of' %}" class="cat-btn cat-btn-primary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Nouvel OF
+            </a>
+        </div>
+
+        <!-- TABLEAU -->
+        <div style="overflow-x: auto;">
+            <table class="cat-table">
+                <thead>
+                    <tr>
+                        <th>N° OF</th>
+                        <th>Produit</th>
+                        <th>Machine</th>
+                        <th>Progression</th>
+                        <th>Rendement</th>
+                        <th>Qualité</th>
+                        <th>Statut</th>
+                        <th>Alerte</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for of in ofs %}
+                    <tr>
+                        <!-- N° OF -->
+                        <td>
+                            <span class="of-badge">
+                                {{ of.numero }}
+                            </span>
+                        </td>
+                        
+                        <!-- Produit -->
+                        <td style="font-weight: 600; color: var(--cat-primary-dark);">
+                            {{ of.produit.nom|default:"—" }}
+                        </td>
+
+                        <!-- Machine -->
+                        <td style="color: var(--cat-gray); font-weight: 500;">
+                            {{ of.machine.nom|default:"—" }}
+                        </td>
+
+                        <!-- Progression -->
+                        <td>
+                            <div class="cat-progress-wrapper">
+                                <div class="cat-progress-header">
+                                    <span style="color:var(--cat-gray); font-weight:600;">Complet</span>
+                                    <span>{{ of.quantite_produite }} / {{ of.quantite_prevue }}</span>
+                                </div>
+                                <div class="cat-progress-track">
+                                    <div class="cat-progress-fill" style="width:{{ of.rendement_pct }}%; background:var(--cat-primary);"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Rendement -->
+                        <td>
+                            <div class="cat-progress-wrapper">
+                                <div class="cat-progress-header">
+                                    <span style="color:var(--cat-gray); font-weight:600;">Efficacité</span>
+                                    <span>{{ of.rendement_pct }}%</span>
+                                </div>
+                                <div class="cat-progress-track">
+                                    <!-- Dégradé vert pour le rendement -->
+                                    <div class="cat-progress-fill" style="width:{{ of.rendement_pct }}%; background:linear-gradient(90deg, #10b981, #34d399);"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Qualité -->
+                        <td>
+                            <span class="cat-badge {% if of.qualite_pct >= 95 %}badge-success{% elif of.qualite_pct >= 80 %}badge-warning{% else %}badge-danger{% endif %}">
+                                <!-- Icône Bouclier Check -->
+                                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                {{ of.qualite_pct }}%
+                            </span>
+                        </td>
+
+                        <!-- Statut -->
+                        <td>
+                            <span class="cat-badge {{ of.badge_statut|default:'badge-gray' }}">
+                                {{ of.get_statut_display }}
+                            </span>
+                        </td>
+
+                        <!-- Alerte -->
+                        <td>
+                            {% if of.est_en_retard %}
+                                <span class="cat-badge badge-danger">
+                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    Retard
+                                </span>
+                            {% else %}
+                                <span style="color:var(--cat-border); font-weight:900;">—</span>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Actions -->
+                        <td style="text-align: right;">
+                            <div style="display:flex; justify-content: flex-end; gap:8px;">
+                                <!-- Éditer -->
+                                <a href="{% url 'production:modifier_of' of.pk %}" class="cat-btn cat-btn-outline" title="Éditer">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                </a>
+                                <!-- Supprimer -->
+                                <a href="{% url 'production:supprimer_of' of.pk %}" class="cat-btn cat-btn-danger-outline" title="Supprimer">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <!-- DESIGN: EMPTY STATE WOW -->
+                            <div class="empty-state">
+                                <div style="background: var(--cat-primary-light); color: var(--cat-primary); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                </div>
+                                <h4 style="margin:0 0 8px 0; color:var(--cat-text-main); font-size:1.25rem; font-weight:800;">Aucun Ordre de Fabrication</h4>
+                                <p style="margin:0 0 32px 0; color:var(--cat-gray); font-size:1rem;">La planification de l'atelier est actuellement vide.</p>
+                                <a href="{% url 'production:ajouter_of' %}" class="cat-btn cat-btn-primary">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    Créer le premier OF
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

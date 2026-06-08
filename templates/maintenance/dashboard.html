@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Maintenance | MES{% endblock %}
+{% block nav_maintenance %}active{% endblock %}
+{% block breadcrumb %}Maintenance / Dashboard{% endblock %}
+{% block page_title %}Tableau de Bord Maintenance{% endblock %}
+{% block page_subtitle %}Suivi des pannes et plans de maintenance préventive{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Pannes</div>
+        <div class="kpi-value">{{ total_pannes|default:"0" }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Pannes Actives</div>
+        <div class="kpi-value" style="color:var(--red);">{{ pannes_actives|default:"0" }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Pannes Résolues</div>
+        <div class="kpi-value" style="color:var(--green);">{{ pannes_resolues|default:"0" }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Plans en Retard</div>
+        <div class="kpi-value" style="color:var(--orange);">{{ plans_en_retard|default:"0" }}</div>
+    </div>
+</div>
+
+<div style="display:flex; gap:24px; flex-wrap:wrap;">
+
+    <div class="card" style="flex:2; min-width:400px;">
+        <div class="card-header">
+            <span>Pannes Récentes</span>
+            <a href="{% url 'maintenance:liste_pannes' %}" class="btn btn-secondary btn-sm">Voir tout</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr><th>Machine</th><th>Cause</th><th>Durée</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for panne in pannes_recentes %}
+                    <tr>
+                        <td style="font-weight:600;">{{ panne.machine.nom }}</td>
+                        <td><span class="badge {{ panne.badge_cause }}">{{ panne.get_cause_display }}</span></td>
+                        <td>{{ panne.duree_minutes }} min</td>
+                        <td style="font-size:0.82rem; color:var(--text-muted);">{{ panne.date_debut|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if panne.resolue %}
+                                <span class="badge badge-green">✔ Résolue</span>
+                            {% else %}
+                                <span class="badge badge-red">⚠ Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'maintenance:modifier_panne' panne.pk %}" class="btn btn-primary btn-sm">Éditer</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">Aucune panne enregistrée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:24px;">
+
+        <div class="card">
+            <div class="card-header"><span>Analyse Causes d'Arrêts</span></div>
+            <div class="card-body">
+                {% for stat in causes_stats %}
+                <div style="margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span style="font-size:0.85rem; font-weight:600;">{{ stat.cause }}</span>
+                        <span style="font-size:0.85rem; color:var(--text-muted);">{{ stat.nb }} panne{{ stat.nb|pluralize }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        {% if total_pannes %}
+                        <div class="progress-fill" style="width:{% widthratio stat.nb total_pannes 100 %}%;"></div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color:var(--text-muted); font-size:0.9rem;">Aucune donnée disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Plans à Venir</span>
+                <a href="{% url 'maintenance:ajouter_plan' %}" class="btn btn-primary btn-sm">+ Ajouter</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Intervention</th><th>Machine</th><th>Date</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        {% for plan in plans_a_venir %}
+                        <tr>
+                            <td style="font-weight:600;">{{ plan.titre }}</td>
+                            <td>{{ plan.machine.nom }}</td>
+                            <td style="font-size:0.82rem; {% if plan.est_en_retard %}color:var(--red); font-weight:600;{% else %}color:var(--text-muted);{% endif %}">
+                                {{ plan.date_prevue|date:"d/m/Y" }}{% if plan.est_en_retard %} ⚠{% endif %}
+                            </td>
+                            <td><span class="badge {{ plan.badge_statut }}">{{ plan.get_statut_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Aucun plan.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

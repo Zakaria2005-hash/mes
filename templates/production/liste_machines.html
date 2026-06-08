@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Machines | MES{% endblock %}
+{% block nav_machines %}active{% endblock %}
+{% block breadcrumb %}Production / Machines{% endblock %}
+{% block page_title %}Gestion des Machines{% endblock %}
+{% block page_subtitle %}Liste et état de tous les équipements de production{% endblock %}
+
+{% block content %}
+<style>
+    /* ==============================================================
+       DESIGN SYSTEM "WOW" - LISTE MACHINES (Thème Émeraude)
+       ============================================================== */
+    
+    @keyframes fadeUpList {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .mes-catalogue {
+        /* Thème spécifique "Machine" en Émeraude pour se différencier des Produits */
+        --cat-primary: #10b981;
+        --cat-primary-dark: #059669;
+        --cat-primary-light: #ecfdf5;
+        --cat-gray: #64748b;
+        --cat-gray-light: #f8fafc;
+        --cat-border: #e2e8f0;
+        --cat-text-main: #0f172a;
+        
+        font-family: 'Inter', system-ui, sans-serif;
+        color: var(--cat-text-main);
+    }
+
+    /* ---- CARTE PRINCIPALE (Glass/Soft UI) ---- */
+    .mes-catalogue .cat-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid rgba(0,0,0,0.03);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+        animation: fadeUpList 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .mes-catalogue .cat-card-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+        background: #ffffff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .mes-catalogue .cat-card-title {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -0.3px;
+    }
+
+    /* ---- BOUTONS PREMIUM ---- */
+    .mes-catalogue .cat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    .mes-catalogue .cat-btn-primary {
+        background: linear-gradient(135deg, var(--cat-primary) 0%, var(--cat-primary-dark) 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 8px 16px -4px rgba(16, 185, 129, 0.3);
+    }
+    .mes-catalogue .cat-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.4);
+    }
+    .mes-catalogue .cat-btn-outline {
+        background: #ffffff;
+        color: var(--cat-text-main);
+        border: 1px solid var(--cat-border);
+    }
+    .mes-catalogue .cat-btn-outline:hover {
+        background: var(--cat-gray-light);
+        border-color: #cbd5e1;
+        transform: translateY(-1px);
+    }
+
+    /* ---- TABLEAU AÉRIEN ---- */
+    .mes-catalogue .cat-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .mes-catalogue .cat-table th {
+        background: #fafaf9;
+        padding: 16px 32px;
+        text-align: left;
+        font-size: 0.75rem;
+        color: var(--cat-gray);
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        border-bottom: 2px solid var(--cat-border);
+    }
+    .mes-catalogue .cat-table td {
+        padding: 20px 32px;
+        font-size: 0.95rem;
+        border-bottom: 1px solid var(--cat-gray-light);
+        vertical-align: middle;
+        transition: background 0.2s ease;
+    }
+    
+    /* Effet de survol premium sur les lignes */
+    .mes-catalogue .cat-table tbody tr {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mes-catalogue .cat-table tbody tr:hover td { 
+        background: #f8fafc; 
+    }
+    .mes-catalogue .cat-table tbody tr:last-child td { 
+        border-bottom: none; 
+    }
+
+    /* ---- BADGES & UI ELEMENTS ---- */
+    .mes-catalogue .code-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--cat-primary-dark);
+        background: var(--cat-primary-light);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+    .mes-catalogue .cycle-time {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--cat-gray);
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    /* ---- BADGES D'ÉTAT (Pills Premium) ---- */
+    .mes-catalogue .cat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    /* Les couleurs de badge utilisent les couleurs standards (indépendantes du vert machine) */
+    .mes-catalogue .badge-success { background: #ecfdf5; color: #059669; }
+    .mes-catalogue .badge-primary { background: #eff6ff; color: #2563eb; }
+    .mes-catalogue .badge-danger  { background: #fef2f2; color: #dc2626; }
+    .mes-catalogue .badge-warning { background: #fffbeb; color: #d97706; }
+    
+    /* ---- EMPTY STATE ---- */
+    .mes-catalogue .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+<div class="mes-catalogue">
+    <div class="cat-card">
+        
+        <!-- HEADER DE LA CARTE -->
+        <div class="cat-card-header">
+            <h3 class="cat-card-title">
+                <!-- Icône Serveur/Machine (Verte) -->
+                <svg width="22" height="22" fill="none" stroke="var(--cat-primary)" stroke-width="2.5" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                Liste des Machines 
+                <span style="color:var(--cat-gray); font-weight:600; font-size:0.95rem; background: var(--cat-gray-light); padding: 2px 8px; border-radius: 99px;">
+                    {{ machines.count|default:0 }}
+                </span>
+            </h3>
+            <a href="{% url 'production:ajouter_machine' %}" class="cat-btn cat-btn-primary">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Ajouter une Machine
+            </a>
+        </div>
+
+        <!-- TABLEAU -->
+        <div style="overflow-x: auto;">
+            <table class="cat-table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Code Machine</th>
+                        <th>Capacité / h</th>
+                        <th>État</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for machine in machines %}
+                    <tr>
+                        <!-- Nom -->
+                        <td style="font-weight: 700; color: var(--cat-text-main);">
+                            {{ machine.nom }}
+                        </td>
+
+                        <!-- Code Machine -->
+                        <td>
+                            <span class="code-badge">
+                                <!-- Icône Terminal/Code -->
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                                {{ machine.code }}
+                            </span>
+                        </td>
+                        
+                        <!-- Capacité -->
+                        <td>
+                            <span class="cycle-time">
+                                <!-- Icône Éclair / Rendement -->
+                                <svg width="16" height="16" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                {{ machine.capacite_horaire|default:0 }} unités
+                            </span>
+                        </td>
+
+                        <!-- État dynamique -->
+                        <td>
+                            {% if machine.etat == 'DISPO' %}
+                                <span class="cat-badge badge-success">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> 
+                                    Disponible
+                                </span>
+                            {% elif machine.etat == 'EN_MARCHE' %}
+                                <span class="cat-badge badge-primary">
+                                    <svg width="14" height="14" fill="currentColor" stroke="none" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> 
+                                    En marche
+                                </span>
+                            {% elif machine.etat == 'PANNE' %}
+                                <span class="cat-badge badge-danger">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> 
+                                    En panne
+                                </span>
+                            {% else %}
+                                <span class="cat-badge badge-warning">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> 
+                                    Maintenance
+                                </span>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Actions -->
+                        <td style="text-align: right;">
+                            <a href="{% url 'production:modifier_machine' machine.pk %}" class="cat-btn cat-btn-outline">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                Éditer
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <!-- DESIGN: EMPTY STATE WOW -->
+                            <div class="empty-state">
+                                <!-- Grande Icône Serveur avec fond adouci (Vert Émeraude) -->
+                                <div style="background: var(--cat-primary-light); color: var(--cat-primary); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                                    </svg>
+                                </div>
+                                <h4 style="margin:0 0 8px 0; color:var(--cat-text-main); font-size:1.25rem; font-weight:800;">Aucune machine configurée</h4>
+                                <p style="margin:0 0 32px 0; color:var(--cat-gray); font-size:1rem;">Votre parc de machines de production est actuellement vide.</p>
+                                <a href="{% url 'production:ajouter_machine' %}" class="cat-btn cat-btn-primary">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    Créer la première machine
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

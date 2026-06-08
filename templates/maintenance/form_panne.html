@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} | MES{% endblock %}
+{% block nav_maintenance %}active{% endblock %}
+{% block breadcrumb %}Maintenance / Pannes / {{ titre }}{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+{% block page_subtitle %}Déclaration et suivi des arrêts machine{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:580px;">
+    <div class="card-header">Détails de la panne</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                    {{ field.label }} {% if field.field.required %}<span style="color:var(--red);">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}<div class="form-error">{{ field.errors.as_text }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                <a href="{% url 'maintenance:liste_pannes' %}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

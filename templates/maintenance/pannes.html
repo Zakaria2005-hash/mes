@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Pannes | MES{% endblock %}
+{% block nav_maintenance %}active{% endblock %}
+{% block breadcrumb %}Maintenance / Pannes{% endblock %}
+{% block page_title %}Gestion des Pannes{% endblock %}
+{% block page_subtitle %}Historique et suivi des arrêts machine{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <span>Liste des Pannes</span>
+        <a href="{% url 'maintenance:ajouter_panne' %}" class="btn btn-primary btn-sm">+ Déclarer une Panne</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Machine</th><th>Cause</th><th>Description</th>
+                    <th>Durée</th><th>Date début</th><th>Statut</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for panne in pannes %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">{{ panne.machine.nom }}</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">{{ panne.machine.code }}</div>
+                    </td>
+                    <td><span class="badge {{ panne.badge_cause }}">{{ panne.get_cause_display }}</span></td>
+                    <td style="max-width:200px; font-size:0.85rem;">{{ panne.description|truncatechars:60 }}</td>
+                    <td>{{ panne.duree_minutes }} min</td>
+                    <td style="font-size:0.82rem; color:var(--text-muted);">{{ panne.date_debut|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if panne.resolue %}
+                            <span class="badge badge-green">✔ Résolue</span>
+                        {% else %}
+                            <span class="badge badge-red">⚠ Active</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <a href="{% url 'maintenance:modifier_panne' panne.pk %}" class="btn btn-primary btn-sm">Éditer</a>
+                            <a href="{% url 'maintenance:supprimer_panne' panne.pk %}" class="btn btn-danger btn-sm">Suppr.</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center; padding:48px; color:var(--text-muted);">Aucune panne enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
